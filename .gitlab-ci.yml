@@ -13,4 +13,8 @@ build_image:
   script:
     - mkdir -p /kaniko/.docker
     - echo "{\"auths\":{\"$SCW_REGISTRY\":{\"username\":\"$SCW_REGISTRY_USER\",\"password\":\"$SCW_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile "$CI_PROJECT_DIR/Dockerfile" --destination "$IMAGE" --verbosity info
+    - /kaniko/executor \
+        --context "$CI_PROJECT_DIR" \
+        --dockerfile "$CI_PROJECT_DIR/Dockerfile" \
+        --destination "$IMAGE" \
+        --verbosity info
