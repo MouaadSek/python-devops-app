@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tech-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tech-test
+
+  template:
+    metadata:
+      labels:
+        app: tech-test
+
+    spec:
+      imagePullSecrets:
+        - name: scw-registry-secret
+
+      containers:
+        - name: tech-test
+          image: rg.fr-par.scw.cloud/technical-tests-e/tech-test:fd2e8672
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8080
+
+          volumeMounts:
+            - name: tech-test-volume
+              mountPath: /data
+
+      volumes:
+        - name: tech-test-volume
+          persistentVolumeClaim:
+            claimName: tech-test-pvc
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tech-test-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tech-test-service
+
+spec:
+  type: NodePort
+
+  selector:
+    app: tech-test
+
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30007
